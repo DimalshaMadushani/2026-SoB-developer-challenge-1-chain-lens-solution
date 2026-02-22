@@ -49,24 +49,12 @@ if [[ "${1:-}" == "--block" ]]; then
     fi
   done
 
-  # Create output directory
   mkdir -p out
-
-  # TODO: Implement block parsing
-  #   1. Read and XOR-decode blk*.dat and rev*.dat using xor.dat key
-  #   2. Parse 80-byte block headers
-  #   3. Parse all transactions in each block
-  #   4. Parse undo data for prevouts
-  #   5. Compute merkle root and verify
-  #   6. Identify coinbase, decode BIP34 height
-  #   7. Write out/<block_hash>.json for each block
-
-  error_json "NOT_IMPLEMENTED" "Block parsing is not yet implemented"
-  echo "Error: Block parsing is not yet implemented" >&2
-  exit 1
+  go run ./chain_lens --block "$BLK_FILE" "$REV_FILE" "$XOR_FILE" >/dev/null || exit 1
+  exit 0
 fi
 
-# --- Single-transaction mode ---
+# --- Transaction mode ---
 if [[ $# -lt 1 ]]; then
   error_json "INVALID_ARGS" "Usage: cli.sh <fixture.json> or cli.sh --block <blk> <rev> <xor>"
   echo "Error: No fixture file provided" >&2
@@ -84,16 +72,18 @@ fi
 # Create output directory
 mkdir -p out
 
-# TODO: Implement transaction parsing
-#   1. Read fixture JSON (network, raw_tx, prevouts)
-#   2. Parse raw_tx hex (version, inputs, outputs, witness, locktime)
-#   3. Match prevouts to inputs by (txid, vout)
-#   4. Compute txid, wtxid, fees, weight, vbytes
-#   5. Classify input/output scripts, derive addresses
-#   6. Detect RBF, timelocks, warnings
-#   7. Build and output JSON report
-#   8. Write to out/<txid>.json and print to stdout
+TMP_JSON="out/_stdout.json"
+go run ./chain_lens "$FIXTURE" > "$TMP_JSON" || {
+  cat "$TMP_JSON" 2>/dev/null || true
+  exit 1
+}
 
-error_json "NOT_IMPLEMENTED" "Transaction parsing is not yet implemented"
-echo "Error: Transaction parsing is not yet implemented" >&2
-exit 1
+TXID=$(python -c "import json; d=json.load(open('$TMP_JSON','r',encoding='utf-8')); print(d.get('txid',''))")
+if [[ -z "$TXID" ]]; then
+  cat "$TMP_JSON"
+  exit 1
+fi
+
+mv "$TMP_JSON" "out/${TXID}.json"
+cat "out/${TXID}.json"
+exit 0
