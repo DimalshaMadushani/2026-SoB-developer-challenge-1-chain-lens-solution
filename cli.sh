@@ -78,7 +78,7 @@ go run ./chain_lens "$FIXTURE" > "$TMP_JSON" || {
   exit 1
 }
 
-TXID=$(python -c "import json; d=json.load(open('$TMP_JSON','r',encoding='utf-8')); print(d.get('txid',''))")
+TXID=$(python3 -c "import json; d=json.load(open('$TMP_JSON','r',encoding='utf-8')); print(d.get('txid',''))")
 if [[ -z "$TXID" ]]; then
   cat "$TMP_JSON"
   exit 1
