@@ -6,6 +6,7 @@ import TechDetails from "./components/TechDetails";
 import { sats, shortHash } from "./lib/format";
 import OutputScriptTypes from "./components/OutputScriptTypes";
 import InputScriptTypes from "./components/InputScriptTypes";
+import TxIdExplainer from "./components/TxIdExplainer";
 import "./styles.css";
 
 async function postJSON(url: string, body: any) {
@@ -46,6 +47,7 @@ export default function App() {
     setBusy(true);
     try {
       const out = await postJSON("/api/analyze/tx", { fixture_json: fixture });
+      console.log("TX analyze output:", out);
       setTxResult(out);
     } catch (e: any) {
       setErr(e.message || "Failed");
@@ -167,6 +169,8 @@ export default function App() {
               <SegwitSavings tx={txResult} />
             </div>
 
+            <TxIdExplainer tx={txResult} />
+
             <InputScriptTypes tx={txResult} />
             <OutputScriptTypes tx={txResult} />
             <TechDetails title="transaction.json" data={txResult} />
@@ -280,6 +284,8 @@ export default function App() {
                   <ValueFlow tx={selectedBlockTx} />
                   <SegwitSavings tx={selectedBlockTx} />
                 </div>
+
+                <TxIdExplainer tx={selectedBlockTx} />
 
                 <InputScriptTypes tx={selectedBlockTx} />
                 <OutputScriptTypes tx={selectedBlockTx} />
